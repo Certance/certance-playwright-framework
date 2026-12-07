@@ -1,8 +1,15 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, openSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { base32Decode, totp, unusedTotp } from '../utils/totp';
+
+// The real filesystem, with openSync replaceable per test. A permission error cannot be made
+// with chmod everywhere: root ignores it, and CI containers (GitLab's node image) run as root.
+vi.mock('node:fs', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs')>();
+  return { ...fs, openSync: vi.fn(fs.openSync) };
+});
 
 /**
  * The one-time code generator, pinned to the test vectors in RFC 6238 Appendix B (SHA1). A
@@ -131,14 +138,12 @@ describe('unusedTotp — the claim register', () => {
 
   it('reports a read-only register as the filesystem error it is, not as a taken code', async () => {
     const d = dir();
-    chmodSync(d, 0o500); // the directory exists, but nothing can be created in it
-    try {
-      await expect(unusedTotp(RFC_SECRET, { dir: d, now: () => 59_000 })).rejects.toThrow(
-        /could not write the one-time code register in .* \(EACCES\)/,
-      );
-    } finally {
-      chmodSync(d, 0o700);
-    }
+    vi.mocked(openSync).mockImplementationOnce(() => {
+      throw Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' });
+    });
+    await expect(unusedTotp(RFC_SECRET, { dir: d, now: () => 59_000 })).rejects.toThrow(
+      /could not write the one-time code register in .* \(EACCES\)/,
+    );
   });
 
   it('reports a filesystem problem as itself, not as a taken code', async () => {
