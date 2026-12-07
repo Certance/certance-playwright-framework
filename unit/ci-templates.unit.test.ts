@@ -4,8 +4,9 @@ import path from 'node:path';
 import { parse } from 'yaml';
 
 /**
- * The Azure DevOps and GitLab templates (ci/) are not run on those platforms by Certance; the
- * GitHub workflow is, on every pull request. So the templates are held to it here: a gate the
+ * The Azure DevOps and GitLab templates (ci/) do not run on every pull request; the GitHub
+ * workflow does. GitLab's was run once on GitLab.com (docs/evidence/2026-12-07-gitlab-run.md),
+ * Azure DevOps' not yet. So the templates are held to the workflow here: a gate the
  * GitHub workflow runs and a template drops is the drift that would let a customer's pipeline
  * pass what ours fails.
  */

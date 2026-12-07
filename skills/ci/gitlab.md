@@ -2,9 +2,14 @@
 
 Load this guide when: running the suite on GitLab.
 
-> Status: **a template. Certance has not yet run it on GitLab.** `ci/gitlab-ci.yml` mirrors
-> `.github/workflows/playwright.yml`, which runs on every pull request, and
-> `unit/ci-templates.unit.test.ts` fails if the two drift apart: same gates, same npm scripts.
+> Status: **run on GitLab.com by Certance on 2026-12-07**, unchanged, on GitLab's shared Linux
+> runners: all 7 jobs green on a merge request, where the integrity gate (`gate:skips`) and
+> `provenance` ran too. The first run, on the default branch, failed one unit test that assumed
+> a non-root user (fixed in #125; see "Jobs run as root" below). The application under test was this repository's
+> reference app, with no sign-in secrets. Not yet run: a self-managed GitLab, or sign-in through
+> CI/CD variables. The record, from the job logs: `docs/evidence/2026-12-07-gitlab-run.md`.
+> `ci/gitlab-ci.yml` mirrors `.github/workflows/playwright.yml`, which runs on
+> every pull request, and `unit/ci-templates.unit.test.ts` fails if the two drift apart.
 
 ---
 
@@ -23,6 +28,13 @@ one). It runs on merge requests and on the default branch, in the `node:24` imag
   summary, performance budgets, requirement traceability and the quality report. The report's
   trend is carried in the cache, per branch with the default branch as the fallback; the
   report and the other outputs are kept as artifacts for 30 days.
+
+## Jobs run as root
+
+The `node:24` image runs every job as **root**, unlike GitHub's runners. Anything that relies on
+file permissions (a read-only folder, a file only its owner can read) behaves differently. The
+first GitLab run found one unit test that assumed a normal user; it no longer does. Keep it in
+mind when a test passes on GitHub and fails only here.
 
 ## Sign-in secrets
 
