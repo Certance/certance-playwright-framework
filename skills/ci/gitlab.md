@@ -3,10 +3,12 @@
 Load this guide when: running the suite on GitLab.
 
 > Status: **run on GitLab.com by Certance on 2026-12-07**, unchanged, on GitLab's shared Linux
-> runners: all 7 jobs green on the default branch and on a merge request, where the integrity
-> gate (`gate:skips`) and `provenance` ran too. The application under test was this repository's
+> runners: all 7 jobs green on a merge request, where the integrity gate (`gate:skips`) and
+> `provenance` ran too. The first run, on the default branch, failed one unit test that assumed
+> a non-root user (fixed in #125; see "Jobs run as root" below). The application under test was this repository's
 > reference app, with no sign-in secrets. Not yet run: a self-managed GitLab, or sign-in through
-> CI/CD variables. `ci/gitlab-ci.yml` mirrors `.github/workflows/playwright.yml`, which runs on
+> CI/CD variables. The record, from the job logs: `docs/evidence/2026-12-07-gitlab-run.md`.
+> `ci/gitlab-ci.yml` mirrors `.github/workflows/playwright.yml`, which runs on
 > every pull request, and `unit/ci-templates.unit.test.ts` fails if the two drift apart.
 
 ---

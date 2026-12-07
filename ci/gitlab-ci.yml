@@ -3,8 +3,8 @@
 #
 # It mirrors .github/workflows/playwright.yml: the same gates, through the same npm scripts.
 # unit/ci-templates.unit.test.ts fails if the two drift apart. Certance ran it unchanged on
-# GitLab.com on 2026-12-07: all jobs green on the default branch and on a merge request. Jobs
-# here run as root, unlike GitHub's runners (see skills/ci/gitlab.md).
+# GitLab.com on 2026-12-07: all jobs green on a merge request (docs/evidence/2026-12-07-gitlab-run.md).
+# Jobs here run as root, unlike GitHub's runners (see skills/ci/gitlab.md).
 #
 # Sign-in, when the application needs it: add CI/CD variables (masked) for the secrets you use:
 # TEST_USER_EMAIL, TEST_USER_PASSWORD, TEST_USER_TOTP_SECRET, or STORAGE_STATE_BASE64 from
