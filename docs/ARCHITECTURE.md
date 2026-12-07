@@ -309,8 +309,9 @@ when a `SONAR_TOKEN` exists.
 `failOnFlakyTests` is on in CI, so a test that passes only on retry fails the build. Browser
 version consistency comes from `npx playwright install --with-deps chromium`. There is no
 dedicated Docker image, no scheduled nightly suite, and no auto-heal workflow. Azure DevOps and
-GitLab templates live in `ci/`. They are held to the same npm scripts by a drift test but have
-not yet run on those platforms.
+GitLab templates live in `ci/`, held to the same npm scripts by a drift test. The GitLab template
+was run on GitLab.com on 2026-12-07 (`docs/evidence/2026-12-07-gitlab-run.md`); the Azure DevOps
+template has not yet run on Azure DevOps.
 
 ---
 
