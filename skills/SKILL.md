@@ -414,6 +414,6 @@ Run through this on day one.
 Semantic versioning. Pin the skill version in each project repo.
 Upgrades are a deliberate activity — not an automatic dependency update.
 
-**Certance Lens** — UI Automation Framework · Framework v1.0.0 · Playwright ^1.65.0 · Last reviewed: December 2026
+**Certance Lens** — UI Automation Framework · Framework v1.1.0 · Playwright ^1.65.0 · Last reviewed: December 2026
 
 <!-- Compatibility floor is ≥1.56: Playwright Agents / `npx playwright init-agents` require it. Pinned in package.json at ^1.65.0. -->

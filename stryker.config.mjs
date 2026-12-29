@@ -29,6 +29,7 @@ export default {
     'scripts/review-pr.js',
     'scripts/heal-hook.js',
     'scripts/quarantine-check.js',
+    'scripts/release-record.js',
   ],
   reporters: ['html', 'clear-text', 'progress'],
   htmlReporter: { fileName: 'reports/mutation/index.html' },

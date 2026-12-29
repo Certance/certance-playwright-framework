@@ -49,3 +49,8 @@ stryker.log
 # Code review agent (ADR-017): its context and the review it wrote (generated)
 /.review/
 /code-review.md
+/release-evidence/
+/release-record.md
+/release-notes.md
+/lens-*-evidence.zip
+/lens-*-quality-report.html
