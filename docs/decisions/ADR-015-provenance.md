@@ -132,6 +132,33 @@ The narrow line rule is what limits what a forged one could pass.
 longer reports a reviewed-by-agent figure ("recorded by the Code review workflow"). The Code
 review workflow records it.
 
+---
+
+## Extension: every pull request says whether AI helped (2026-12-29, decision D10)
+
+**Context.** The trailer covers the commits that change what the suite checks and the code that
+governs it. A pull request that changes only docs, guides, dependencies or the target layer
+declared nothing. The Certance Standard, which this framework follows, asks the question of every
+change: AI help yes or no, which tool, which parts (2.1, gate G1).
+
+**Decision.** The pull request template asks those three things, and `npm run pr:declaration` checks
+the answer in its own workflow (`.github/workflows/pr-declaration.yml`). It fails when:
+
+| Rule       | Fails when                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| missing    | "AI help" is not answered with yes or no                                                               |
+| incomplete | the answer is yes, and the tool or the parts are missing                                               |
+| conflict   | two answers differ, or the answer is no while a commit carries `Provenance: agent=` or an AI co-author |
+
+Dependabot declares itself through its account. Editing the description reruns this check alone.
+
+**What stays.** The commit trailer and its stricter rules are unchanged. The declaration is one
+line for a person to write. The trailer names the agent, its input and its tool version, where a
+change can weaken the suite.
+
+**Known limit.** Like the trailer, this is a declaration. The check catches a "no" that the commits
+contradict; it cannot catch a "no" that nothing contradicts.
+
 ## Review date
 
 Revisit when a customer needs signed provenance, or when the evals (the loop's last part) report

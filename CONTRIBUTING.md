@@ -41,7 +41,8 @@ npm run bdd:smoke   # or `npm test` for the full BDD suite
 
 - Keep PRs focused; one concern per PR.
 - Write a clear description of what changed and why.
-- Green CI (lint, unit, BDD) is required before merge.
+- Say whether AI helped, with which tool and on which parts. The template asks, and CI checks the answer.
+- Green CI is required before merge, including the review by an agent that did not write the change.
 
 ## Static analysis (SonarQube)
 

@@ -24,6 +24,7 @@ export default {
     'scripts/triage.js',
     'scripts/heal-check.js',
     'scripts/provenance.js',
+    'scripts/pr-declaration.js',
     'scripts/eval-healer.js',
     'scripts/review-pr.js',
     'scripts/heal-hook.js',

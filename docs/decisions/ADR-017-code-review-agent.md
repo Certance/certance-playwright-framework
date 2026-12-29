@@ -63,8 +63,8 @@ review of record.
 - **The review is posted under the Actions bot's name, never a person's.** The `Code review`
   workflow (`.github/workflows/code-review.yml`) runs on every pull request and posts the review
   with `--post`. The script refuses `--post` outside GitHub Actions. The check fails when changes
-  are requested. Under the merge rule (a pull request merges once every check passes), that
-  blocks the merge.
+  are requested. What makes a failed check stop the merge is the branch rule on `main`: see the
+  extension below.
 - **Provenance records it beside a person's review, never as one.** The report shows:
   - "Reviewed by a person";
   - "Reviewed by the code-review agent";
@@ -103,7 +103,8 @@ review of record.
 ## Consequences
 
 - **Setup:** one repository secret, `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or
-  `ANTHROPIC_API_KEY`, which Ivan adds. Until it exists, the job posts a notice and passes.
+  `ANTHROPIC_API_KEY`, which Ivan adds. In a copy of the framework without it, the job posts a
+  notice and passes; in this repository it fails (extension below).
   Dependabot and fork pull requests get no secrets, so they are not reviewed by the agent.
 - **Cost:** one model run per push to a pull request (`concurrency` cancels a superseded run). The
   review prints its cost.
@@ -115,3 +116,28 @@ review of record.
   so instead of hiding it.
 - **Locally:** `gh pr checkout <n> && npm run review:pr -- <n>` writes `code-review.md` without
   posting.
+
+---
+
+## Extension: the review blocks the merge (2026-12-29)
+
+**Context.** This record said that a failed review blocks the merge. Checked against the settings
+on 28 December 2026, it did not. The branch rule on `main` listed lint, unit and mutation tests,
+the BDD suite and CodeQL as required, and left out the review. A pull request with a blocking
+finding could still be merged. The job also passed when its credentials were missing, so a lost
+secret would have switched the review off in silence.
+
+**Decision.**
+
+- `Code review (lens-code-reviewer)` is a required check in the branch rule on `main`. So are
+  `AI help declared` (ADR-015), `Dependency Review` and the three `Order independence` checks.
+- In this repository the job fails when it has no credentials. A copy of the framework turns that on
+  with the repository variable `CODE_REVIEW_REQUIRED=true`.
+
+**Known limits.**
+
+- GitHub reports a skipped job as passed. Dependabot, draft and fork pull requests skip the
+  review, so the required check does not stop them. A draft cannot be merged, and marking it ready
+  starts the review. A pull request from a fork needs a person to read it.
+- The branch rule is a repository setting, and nothing in the code can prove it is still on. Check
+  it at every release (Settings, Rules, `main`).

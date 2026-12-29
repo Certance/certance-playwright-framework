@@ -3,6 +3,15 @@
 <!-- What changed, and what problem it solves. If it fixes a defect, say what the
      defect actually was — the mechanism, not just the symptom. -->
 
+## AI help
+
+<!-- Required, and checked (ADR-015). Answer yes or no. If yes, say which tool and which parts it
+     wrote or restructured. Spelling fixes, name completion and mechanical renames do not count. -->
+
+- AI help:
+- Tool:
+- Parts:
+
 ## How it was verified
 
 <!-- What you ran, and what it produced. "Tests pass" is weaker than the output.

@@ -67,6 +67,7 @@
     "triage": "node scripts/triage.js",
     "heal:check": "node scripts/heal-check.js",
     "provenance": "node scripts/provenance.js",
+    "pr:declaration": "node scripts/pr-declaration.js",
     "eval:healer": "node scripts/eval-healer.js",
     "review:pr": "node scripts/review-pr.js",
     "report": "allure generate allure-results --clean",
