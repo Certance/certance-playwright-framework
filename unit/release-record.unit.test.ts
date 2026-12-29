@@ -101,6 +101,18 @@ describe('release record: requirements, advisories and reviews', () => {
     expect(openRequirements(null)).toEqual([]);
   });
 
+  it('reads a priority as the matrix writes it when no person has decided it', () => {
+    const rows = ['critical (proposed)', 'high (source)', 'unset (unset)', 'normal (proposed)', 'highest'].map(
+      (p, i) => `| \`REQ-C-00${i}\` | T | ${p} | — | ❌ gap |`,
+    );
+    expect(openRequirements(rows.join('\n')).map((r: { priority: string }) => r.priority)).toEqual([
+      'critical (proposed)',
+      'high (source)',
+      'unset (unset)',
+    ]);
+    expect(onlyOpen({ matrix: `${MATRIX}\n${rows[2]}` }).evidence).toBe('REQ-C-002 (unset (unset)): ❌ gap');
+  });
+
   it('a critical or a high advisory is Not met', () => {
     expect(onlyOpen({ advisories: { critical: 1, high: 0 } }).evidence).toBe('npm audit: 1 critical, 0 high');
     expect(onlyOpen({ advisories: { critical: 0, high: 2 } }).evidence).toBe('npm audit: 0 critical, 2 high');

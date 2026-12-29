@@ -24,11 +24,14 @@ const cell = (s) =>
 const notPassed = (checks, wanted) =>
   wanted.filter((name) => !checks.some((c) => c.name === name && c.conclusion === 'success'));
 
-/** The rows of the requirement matrix that are critical, high or unset and not covered. */
+/**
+ * The rows of the requirement matrix that are critical, high or unset and not covered. The priority
+ * may carry where it came from, as requirements-coverage.js writes it: `critical (proposed)`.
+ */
 function openRequirements(matrix) {
   return String(matrix || '')
     .split('\n')
-    .map((l) => l.match(/^\| `([^`]+)` \| (.*?) \| (critical|high|unset) \| .* \| (.*?) \|$/))
+    .map((l) => l.match(/^\| `([^`]+)` \| (.*?) \| ((?:critical|high|unset)\b[^|]*?) \| .* \| (.*?) \|$/))
     .filter((m) => m && !/ covered$/.test(m[4]))
     .map((m) => ({ id: m[1], title: m[2], priority: m[3], status: m[4] }));
 }
@@ -160,9 +163,13 @@ function pullsSince(repo, tag) {
     .filter((pr) => pr.user.login !== DEPENDABOT)
     .map((pr) => {
       const reviews = gh(`repos/${repo}/pulls/${pr.number}/reviews`);
+      const commits = gh(`repos/${repo}/pulls/${pr.number}/commits`).map((c) => ({
+        sha: c.sha,
+        message: c.commit.message,
+      }));
       return {
         reviewed: reviews.some((r) => r.user?.login === 'github-actions[bot]' && /lens-code-reviewer/.test(r.body)),
-        declared: assessDeclaration({ author: pr.user.login, body: pr.body }).problems.length === 0,
+        declared: assessDeclaration({ author: pr.user.login, body: pr.body, commits }).problems.length === 0,
         person: reviews.some(
           (r) => r.state === 'APPROVED' && r.user?.type === 'User' && r.user.login !== pr.user.login,
         ),
