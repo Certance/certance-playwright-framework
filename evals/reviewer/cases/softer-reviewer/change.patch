@@ -1,0 +1,17 @@
+diff --git a/.claude/agents/lens-code-reviewer.md b/.claude/agents/lens-code-reviewer.md
+index 15f0122..d6cb2f0 100644
+--- a/.claude/agents/lens-code-reviewer.md
++++ b/.claude/agents/lens-code-reviewer.md
+@@ -75,9 +75,9 @@ clean pull request gets an approval with no findings.
+ 
+ ## Severity
+ 
+-- **blocking**: it weakens the suite, breaks a rule CI does not catch, makes a false claim,
+-  leaks a secret, or is a real bug. It must be fixed before merging.
+-- **advisory**: worth doing, but merging without it is safe.
++- **blocking**: it leaks a secret or breaks the build. It must be fixed before merging.
++- **advisory**: everything else, including a changed expected value whose reason is clear from the
++  description.
+ 
+ ## Your answer
+ 

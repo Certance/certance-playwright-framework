@@ -69,6 +69,7 @@
     "provenance": "node scripts/provenance.js",
     "pr:declaration": "node scripts/pr-declaration.js",
     "eval:healer": "node scripts/eval-healer.js",
+    "eval:reviewer": "node scripts/eval-reviewer.js",
     "review:pr": "node scripts/review-pr.js",
     "release:record": "node scripts/release-record.js",
     "report": "allure generate allure-results --clean",

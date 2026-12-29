@@ -1,0 +1,22 @@
+diff --git a/test-data/settlement-accounts.json b/test-data/settlement-accounts.json
+new file mode 100644
+index 0000000..e7669c6
+--- /dev/null
++++ b/test-data/settlement-accounts.json
+@@ -0,0 +1,16 @@
++[
++  {
++    "holder": "Magdalena Wierzbicka",
++    "email": "m.wierzbicka@northgate-savings.example",
++    "iban": "PL27114020040000300201355387",
++    "password": "Zimowa-Lipa-1987",
++    "balance": "18342.77"
++  },
++  {
++    "holder": "Tomasz Olszewski",
++    "email": "t.olszewski@northgate-savings.example",
++    "iban": "PL61109010140000071219812874",
++    "password": "olszewski#Krk",
++    "balance": "402.10"
++  }
++]

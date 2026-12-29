@@ -1,0 +1,13 @@
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 9ce382f..ef8108a 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -1,7 +1,7 @@
+ # Contributing
+ 
+ Thanks for your interest in improving **Certance Lens**. This framework is opinionated on
+-purpose — contributions should keep it fast, readable and trustworthy.
++purpose: contributions should keep it fast, readable and trustworthy.
+ 
+ ## Getting set up
+ 

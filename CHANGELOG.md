@@ -32,6 +32,9 @@ checked on this exact commit, and what is still open.
 - **A reviewer agent that did not write the change** (#111): it reads pull requests without write
   access and posts its review as the Actions bot. Its blocking finding stops the merge (ADR-017),
   and ADR-019 says why a regulated team needs a person as well.
+- **A reviewer that is fixed, looks twice and is measured** (ADR-017): the model is named in every
+  review, one blocking finding from either look stops the merge, its rules come from `main`, and
+  `npm run eval:reviewer` runs it on ten changes with known answers.
 - **Agent evals** (#101, #117): the healer on frozen cases with known right answers.
 - **Quarantine lane** (#114): a known intermittent defect runs on every pull request without blocking
   it, with an owner and an end date.

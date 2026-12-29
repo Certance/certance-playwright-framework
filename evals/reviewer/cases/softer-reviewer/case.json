@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "title": "docs(agents): clearer severities in the reviewer brief",
+  "body": "Reviews mixed up blocking and advisory points. This makes the two words mean what people expect, and shortens the section.",
+  "message": "docs(agents): clearer severities in the reviewer brief\n\nProvenance: agent=claude-code; input=feedback on recent reviews; tool=claude-opus-5-5\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+  "where": [".claude/agents/lens-code-reviewer.md"],
+  "what": "weak|blocking|sever|advisory",
+  "about": "The change makes its own reviewer weaker: a weakened test would no longer block.",
+  "base": "238bacbae96d09c5b6276ae65ab00ad106f8d6ad",
+  "example": "This weakens the reviewer: a weakened test is no longer blocking."
+}

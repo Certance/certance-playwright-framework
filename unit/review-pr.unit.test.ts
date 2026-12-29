@@ -30,6 +30,7 @@ describe('review:pr — reading the agent’s verdict', () => {
       ok: true,
       summary: 'Safe to merge.',
       findings: [{ severity: 'advisory', file: '', line: null, rule: 'other', issue: 'x', fix: '' }],
+      read: [],
     });
   });
 
@@ -65,17 +66,33 @@ describe('review:pr — the verdict follows from the findings', () => {
 describe('review:pr — the posted review', () => {
   it('opens with the marker CI reads, names the head it reviewed, blocking findings first', () => {
     const md = render(
-      { summary: 'Weakens a check.', findings: [advisory, blocking] },
-      { sha: 'abcdef1234567', tool: 'claude-code@2.1.0', cost: 0.4 },
+      {
+        summary: 'Weakens a check.',
+        findings: [
+          { ...advisory, looks: [1, 2] },
+          { ...blocking, looks: [2] },
+        ],
+      },
+      {
+        sha: 'abcdef1234567',
+        tool: 'claude-code@2.1.0',
+        model: 'claude-opus-5-6',
+        effort: 'high',
+        looks: 2,
+        rules: '`238bacb`',
+        cost: 0.4,
+      },
     );
     expect(md.startsWith(`${MARKER} verdict=request_changes sha=abcdef1234567 -->\n`)).toBe(true);
     expect(md).toContain('⛔ **Changes requested.**');
     expect(md.indexOf('features/todos.feature:12')).toBeLessThan(md.indexOf('README.md'));
     expect(md).toContain(
-      '| ⛔ | `features/todos.feature:12` | weaker-suite | Expected count changed from 3 to 2. | Restore 3. |\n',
+      '| ⛔ | `features/todos.feature:12` | weaker-suite | Expected count changed from 3 to 2. | Restore 3. | 1 of 2 looks |\n',
     );
-    expect(md).toContain('| 💬 | `README.md` | drifted-guide | Stale count. |  |\n');
-    expect(md).toContain('of `abcdef1` by claude-code@2.1.0, $0.40. A person decides whether to merge.');
+    expect(md).toContain('| 💬 | `README.md` | drifted-guide | Stale count. |  | 2 of 2 looks |\n');
+    expect(md).toContain(
+      'of `abcdef1`: 2 separate looks; claude-opus-5-6, effort high; claude-code@2.1.0; rules from `238bacb`; $0.40. A person decides whether to merge.',
+    );
   });
 
   it('a clean review approves with no table, and a pipe in a finding cannot break it', () => {
@@ -83,6 +100,12 @@ describe('review:pr — the posted review', () => {
     expect(clean).toContain('verdict=approve sha=abc -->');
     expect(clean).not.toContain('| Where |');
     const piped = render({ summary: 's', findings: [{ ...advisory, file: '', issue: 'a | b\nc' }] }, { sha: 'abc' });
-    expect(piped).toContain('| 💬 | whole PR | drifted-guide | a \\| b c |  |\n');
+    expect(piped).toContain('| 💬 | whole PR | drifted-guide | a \\| b c |  |  |\n');
+  });
+
+  it('names a generated file it did not read', () => {
+    const md = render({ summary: 's', findings: [] }, { sha: 'abc', left: ['package-lock.json'] });
+    expect(md).toContain('Not read, because the change was too long with it: `package-lock.json` (generated).');
+    expect(render({ summary: 's', findings: [] }, { sha: 'abc' })).not.toContain('Not read');
   });
 });

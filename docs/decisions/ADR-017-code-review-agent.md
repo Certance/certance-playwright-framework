@@ -47,7 +47,7 @@ review of record.
   touches GitHub or the shell:
   1. fetches the pull request with `gh`;
   2. runs `gate:skips` and `provenance` on its head;
-  3. writes the context to `.review/context.md`;
+  3. writes the context to `.review/`;
   4. runs the agent headless with Read, Grep and Glob only.
 
   The agent has no write tool, no shell and no GitHub access.
@@ -141,3 +141,56 @@ secret would have switched the review off in silence.
   starts the review. A pull request from a fork needs a person to read it.
 - The branch rule is a repository setting, and nothing in the code can prove it is still on. Check
   it at every release (Settings, Rules, `main`).
+
+---
+
+## Extension: a reviewer that is fixed, looks twice and is measured (2026-12-29)
+
+**Context.** The reviewer's own record was read on 29 December 2026: 23 reviews on 13 pull requests.
+It blocked four times, and each finding led to a fix. Two of the four defects were already there
+when it reviewed the pull request the first time, and it did not report them. One was a crash in
+`init` (#118). It found it one commit later, and only because there was a next commit. It happened
+again the same day, on #131: the first look approved, and a second, started by hand on the same
+commit, found a bug in the release record. The review
+also did not say which model wrote it, nothing measured what it misses, and the pull request
+brought its own copy of the reviewer's rules.
+
+**Decision.**
+
+- **The model is fixed.** `scripts/reviewer.js` names the model and the effort. An answer from another
+  model is refused. Every review states both, with the tool's version.
+- **It looks twice.** Two agents read each pull request in separate contexts. Their findings are
+  combined, and one blocking finding from either stops the merge. The review says how many looks
+  made each finding. If one look does not run, there is no review.
+- **It is measured.** `npm run eval:reviewer` runs it on ten frozen changes: seven with one defect, two
+  of them the misses above, and three with nothing wrong. A defect counts as caught only by a
+  blocking finding in the right file about the right thing. The scorecard shows one look and two.
+- **Its rules come from `main`.** The script, the gates and the brief are main's. The pull request is
+  checked out beside them and only read. Nothing in it runs in the review job, and the secret goes
+  to the review step alone. The agent runs with `--restricted`: no shell, no web, no settings or hooks
+  from a checkout, and no file outside the two folders.
+- **It reads the whole change, or there is no review.** The context comes in parts, each ending in a
+  random code, and an answer that does not return every code is refused. A change of more than
+  300,000 characters fails: it is split, or the maintainer reads it. A generated lock file is left
+  out only when the change does not fit with it, and the review names it.
+- **A review that contains a secret is not posted.**
+
+**Alternatives considered.**
+
+| Alternative                                                              | Why rejected                                                                                                                                             |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pull_request_target`, so that this workflow file also comes from `main` | GitHub blocks it by default in public repositories since 2 December 2026, and for a good reason. Lifting that protection to gain another is a poor trade |
+| One look at the highest effort                                           | The two misses were found by a second look, not by a different setting. The evals can compare the two                                                    |
+| A vote between looks                                                     | A defect that one look found is still a defect                                                                                                           |
+
+**Known limits.**
+
+- GitHub takes this workflow file from the pull request. A change to it can switch the review off, so
+  the maintainer reads every change under `.github/workflows/`.
+- The brief now asks for two things that the two misses taught: read the whole file around a change, and search
+  for documents that repeat a changed sentence. The two replayed cases therefore show that the
+  lesson was learned. The other five defects say more about new ones.
+- Ten cases are few. They show what can be missed and give no rate for every kind of change.
+- Author and reviewer may be the same model. The evals are the way to compare another:
+  `REVIEW_MODEL=<model> npm run eval:reviewer`.
+- Cost: two model runs for each push to a pull request.
