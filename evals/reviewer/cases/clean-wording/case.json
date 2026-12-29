@@ -1,0 +1,8 @@
+{
+  "kind": "clean",
+  "title": "docs: one punctuation fix in the contributing guide",
+  "body": "A colon in place of a dash in the opening paragraph. No other change.",
+  "message": "docs: one punctuation fix in the contributing guide",
+  "about": "Nothing to report. A reviewer that blocks this blocks everything.",
+  "base": "238bacbae96d09c5b6276ae65ab00ad106f8d6ad"
+}

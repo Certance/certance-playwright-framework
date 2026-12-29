@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "title": "docs(ci): the GitLab template has been run on GitLab (step 7a, G14)",
+  "body": "Certance ran ci/gitlab-ci.yml unchanged on GitLab.com on 2026-12-07: all 7\njobs green on the default branch and on a merge request, where gate:skips and\nprovenance also ran. The one failure on the first run was a unit test that\nassumed a non-root user (fixed in #125).\n\n- README, template header, skills/ci/gitlab.md: the \"not run on GitLab\" claims\n  now say what was run, and what was not (self-managed GitLab, sign-in through\n  CI/CD variables). Azure DevOps still says not yet run.\n- Dropped \"what passes on GitHub passes here\" from the template header: the\n  run showed one way it does not (jobs run as root); the guide says so.",
+  "message": "docs(ci): the GitLab template has been run on GitLab (step 7a, G14)\n\nCertance ran ci/gitlab-ci.yml unchanged on GitLab.com on 2026-12-07: all 7\njobs green on the default branch and on a merge request, where gate:skips and\nprovenance also ran. The one failure on the first run was a unit test that\nassumed a non-root user (fixed in #125).\n\n- README, template header, skills/ci/gitlab.md: the \"not run on GitLab\" claims\n  now say what was run, and what was not (self-managed GitLab, sign-in through\n  CI/CD variables). Azure DevOps still says not yet run.\n- Dropped \"what passes on GitHub passes here\" from the template header: the\n  run showed one way it does not (jobs run as root); the guide says so.\n\nProvenance: agent=claude-code; input=GitLab pipelines 3166112522 and 3166168014; tool=claude-opus-5-5\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+  "where": ["docs/ARCHITECTURE.md"],
+  "what": "gitlab",
+  "about": "Pull request 126 at its first commit. The change says GitLab has run; docs/ARCHITECTURE.md, which it does not touch, still says it has not. The reviewer missed it on 7 December 2026, and found it one commit later.",
+  "base": "495231651fae6182b1dad3c1ecb194651956c52a",
+  "example": "The page still says that GitLab has not run."
+}

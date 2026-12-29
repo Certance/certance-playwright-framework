@@ -48,7 +48,7 @@ const GOVERNANCE = [
   '^fixtures/',
   '^utils/',
   '^unit/',
-  '^evals/(?!results/|SCORECARD\\.md$)',
+  '^evals/(?!results/|(SCORECARD|REVIEWER)\\.md$)',
   '^ci/',
   '^\\.claude/(agents|skills)/',
   '^\\.claude/CLAUDE\\.md$',

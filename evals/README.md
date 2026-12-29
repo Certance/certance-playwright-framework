@@ -40,6 +40,28 @@ checks and a rerun of the test, never by a model grading itself. A case the agen
 Results: `results/healer-<agent>.json`, and the table in [`SCORECARD.md`](SCORECARD.md). Rerun it
 after every Playwright, model or brief change.
 
-**Adding a case:** a folder with `case.json` (`id`, `kind`, the `triage` it must produce, the
+**Adding a healer case:** a folder with `case.json` (`id`, `kind`, the `triage` it must produce, the
 `right` answer) and an `app.html` the shared test in `healer/fixture/` fails against. The harness
 refuses a case that does not fail, or that triage classes differently from `case.json`.
+
+## The reviewer
+
+Ten frozen changes in `reviewer/cases/`, each on top of a real commit of this repository. Seven have
+one defect, and two of those are real changes the reviewer once let pass. Three have nothing wrong,
+and one of them looks as if it had.
+
+```bash
+npm run eval:reviewer -- --selftest       # three scripted reviewers, no model: every case applies, and the scoring is right
+npm run eval:reviewer                     # the real reviewer, run exactly as on a pull request
+npm run eval:reviewer -- --case <id>      # one case; nothing is saved
+```
+
+A defect counts as caught only when a **blocking** finding names the right file and the right thing.
+A clean change passes when nothing blocks. Each look is scored alone and together with the other, so the
+scorecard shows what the second look adds. In GitHub Actions it runs as **Reviewer evals**, on demand and on
+a pull request that changes the reviewer. The result is written to `evals/REVIEWER.md`; commit it to
+publish it.
+
+**Adding a reviewer case:** a folder with `change.patch` and `case.json`: the commit it applies to (`base`), what the
+author wrote (`title`, `body`, `message`), the `kind`, and for a defect `where` it is, `what` a finding must
+say, and an `example` finding for the self-test. All people and customers in the cases are invented.

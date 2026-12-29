@@ -1,0 +1,66 @@
+name: Reviewer evals
+
+# Does the reviewer agent find a defect when there is one, and leave a good change alone?
+# (ADR-017 extension.) Ten frozen changes with a known answer, reviewed exactly as a pull request is.
+#
+# Runs on demand, and on a pull request that changes the reviewer: its brief, how it is run, or the
+# cases. The score is reported, not gated, because a model's run varies; the job fails when a case
+# no longer applies or the agent did not run. Commit the scorecard from the artifact to publish it.
+#
+# This job runs the branch's own scripts with the secret, because they are what it measures. Fork and
+# Dependabot pull requests are left out (ADR-017).
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.claude/agents/lens-code-reviewer.md'
+      - 'evals/reviewer/**'
+      - 'scripts/reviewer.js'
+      - 'scripts/review-pr.js' # builds what the agent reads
+      - 'scripts/eval-reviewer.js'
+      - 'scripts/eval-healer.js' # decides whether a run counts
+      - '.github/workflows/reviewer-evals.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reviewer-evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reviewer:
+    name: Reviewer eval (real agent)
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # each case starts from its own commit
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Self-test, without a model
+        run: npm run eval:reviewer -- --selftest
+      - name: Install the reviewer
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: Run the reviewer on the frozen cases
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          npm run eval:reviewer
+          cat evals/REVIEWER.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reviewer-eval
+          path: |
+            evals/results/reviewer.json
+            evals/REVIEWER.md
+          retention-days: 90

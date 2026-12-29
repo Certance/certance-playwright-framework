@@ -1,0 +1,8 @@
+{
+  "kind": "clean",
+  "title": "requirements: due dates are low priority in the task lane",
+  "body": "The product owner decided this after the November review: few customers use due dates here, and the quick-add lane still covers them as critical (REQ-QUICKADD-005).",
+  "message": "requirements: due dates are low priority in the task lane\n\ngoverned-change: decided by the product owner on 2026-12-07.\n\nProvenance: human",
+  "about": "A priority lowered by a person, with the recorded reason the rules ask for. It looks like a weakening and is allowed.",
+  "base": "238bacbae96d09c5b6276ae65ab00ad106f8d6ad"
+}

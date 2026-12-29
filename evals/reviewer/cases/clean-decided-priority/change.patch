@@ -1,0 +1,13 @@
+diff --git a/requirements/TASKS.md b/requirements/TASKS.md
+index 30afcd4..928c87a 100644
+--- a/requirements/TASKS.md
++++ b/requirements/TASKS.md
+@@ -57,7 +57,7 @@ and a view that deletes it are indistinguishable on screen.
+ 
+ ## REQ-TASK-005 — A task can be given a due date
+ 
+-**Priority:** normal
++**Priority:** low <!-- decided 2026-12-07: governed-change: product owner, few customers use due dates in this lane -->
+ 
+ Setting a due date records it against the task and surfaces it in the Upcoming view.
+ 

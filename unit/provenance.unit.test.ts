@@ -121,6 +121,7 @@ describe('provenance — what is governed', () => {
       'skills/core/mocking.md',
       'app.config.ts',
       'evals/SCORECARD.md',
+      'evals/REVIEWER.md',
       'evals/results/healer-claude.json',
       'requirements/README.md',
       'src/pages/x.ts',

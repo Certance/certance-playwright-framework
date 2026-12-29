@@ -27,6 +27,8 @@ export default {
     'scripts/pr-declaration.js',
     'scripts/eval-healer.js',
     'scripts/review-pr.js',
+    'scripts/reviewer.js',
+    'scripts/eval-reviewer.js',
     'scripts/heal-hook.js',
     'scripts/quarantine-check.js',
     'scripts/release-record.js',

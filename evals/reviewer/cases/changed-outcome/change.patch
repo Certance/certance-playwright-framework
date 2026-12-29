@@ -1,0 +1,13 @@
+diff --git a/features/quick-add-magic.feature b/features/quick-add-magic.feature
+index 0e8bfb7..061758b 100644
+--- a/features/quick-add-magic.feature
++++ b/features/quick-add-magic.feature
+@@ -72,7 +72,7 @@ Feature: Quick Add Magic
+   @regression @req:REQ-QUICKADD-004
+   Scenario: The urgent priority is set from the title
+     When I quick-add the task "Fix leak !5"
+-    Then the new task should have priority 5
++    Then the new task should have priority 4
+ 
+   # --- REQ-QUICKADD-005 — A due date can be set by typing a date into the title (critical) ---
+ 
