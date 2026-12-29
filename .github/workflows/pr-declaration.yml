@@ -1,0 +1,31 @@
+name: Pull request declaration
+
+# Every pull request says whether AI helped, with which tool and on which parts (ADR-015, D10).
+# A workflow of its own because it also runs when the description is edited: fixing the answer
+# reruns this check alone, and not the whole pipeline.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-declaration-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  declaration:
+    name: AI help declared
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the commits between the base and the head are read for their trailers
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      # Dependency-free, so there is nothing to install. It reads the description from the event
+      # file: text from a pull request never reaches a shell.
+      - run: npm run pr:declaration

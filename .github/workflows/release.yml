@@ -1,0 +1,73 @@
+name: Release
+
+# Prepares a release: a draft on GitHub with the release record (The Certance Standard, 14.1.4) and
+# the evidence attached, so that it outlives the pipeline's own retention. It publishes nothing.
+# A person reads the record and publishes the draft, which also creates the tag.
+#
+# Run it on main, after the CI run for that commit is green: Actions, Release, Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, as in package.json (for example 1.1.0)
+        required: true
+
+permissions:
+  contents: write # creates the draft release
+  actions: read # downloads the evidence of the CI run
+  checks: read # reads which checks passed on this commit
+  pull-requests: read # counts reviews and declarations since the last release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Draft release with its record
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: The version is the one in package.json, and it is new
+        run: |
+          [ "$VERSION" = "$(node -p "require('./package.json').version")" ] || { echo "::error::package.json says another version than $VERSION"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then echo "::error::v$VERSION is already released"; exit 1; fi
+          grep -q "^## \[$VERSION\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
+      - name: Collect the evidence of the CI run on this commit
+        run: |
+          RUN_ID="$(gh run list --workflow playwright.yml --branch main --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          [ -n "$RUN_ID" ] || { echo "::error::no successful CI run on main for $GITHUB_SHA; wait for it, or fix it, first"; exit 1; }
+          echo "RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+          gh run download "$RUN_ID" --dir release-evidence \
+            --name test-results --name requirements-coverage --name quality-report \
+            --name performance-report --name mutation-report
+      - name: Write the release record
+        env:
+          REQUIRED_CHECKS: |
+            Lint + typecheck (node 22)
+            Lint + typecheck (node 24)
+            Unit + mutation + Sonar
+            BDD (self-hosted app + TodoMVC)
+        run: npm run release:record
+      - name: Create the draft
+        run: |
+          (cd release-evidence && zip -qr "../lens-$VERSION-evidence.zip" .)
+          cp release-evidence/quality-report/index.html "lens-$VERSION-quality-report.html"
+          awk -v v="$VERSION" '/^## \[/{p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > release-notes.md
+          printf '\n---\n\n' >> release-notes.md
+          cat release-record.md >> release-notes.md
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md \
+            "lens-$VERSION-evidence.zip" "lens-$VERSION-quality-report.html" release-record.md
+          cat release-record.md >> "$GITHUB_STEP_SUMMARY"

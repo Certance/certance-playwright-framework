@@ -1,6 +1,6 @@
 {
   "name": "certance-playwright-framework",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Certance Lens — an opinionated Playwright + BDD test-automation framework. Strict locator hierarchy, fixture-injected auth/data/network, web-first assertions, live API contract checks and requirement traceability, with 9 of its 12 rules enforced by lint. Runs green on a cold clone against a real self-hosted application; point BASE_URL at your own.",
   "keywords": [
     "playwright",
@@ -67,8 +67,10 @@
     "triage": "node scripts/triage.js",
     "heal:check": "node scripts/heal-check.js",
     "provenance": "node scripts/provenance.js",
+    "pr:declaration": "node scripts/pr-declaration.js",
     "eval:healer": "node scripts/eval-healer.js",
     "review:pr": "node scripts/review-pr.js",
+    "release:record": "node scripts/release-record.js",
     "report": "allure generate allure-results --clean",
     "ctrf:summary": "node scripts/ctrf-summary.js",
     "pretest": "node scripts/preflight.js"
