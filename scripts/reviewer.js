@@ -80,10 +80,16 @@ function splitContext(md, { size = PART, code = () => randomBytes(4).toString('h
   });
 }
 
+/** A model's name without its context-size suffix or its date, so that two forms of one id compare equal. */
+const plain = (id) =>
+  String(id)
+    .replace(/\[[^\]]*\]$/, '')
+    .replace(/-\d{8}$/, '');
+
 /** The model that wrote the answer: the one with the most output. A run may use a small one beside it. */
 function answeredBy(modelUsage) {
   const [top] = Object.entries(modelUsage || {}).sort((a, b) => (b[1].outputTokens || 0) - (a[1].outputTokens || 0));
-  return top ? top[0].replace(/\[[^\]]*\]$/, '').replace(/-\d{8}$/, '') : null;
+  return top ? plain(top[0]) : null;
 }
 
 /**
@@ -127,7 +133,7 @@ function readLook(run, { codes, model = MODEL }) {
   if (!r.ok) return { ok: false, error: r.error };
   const out = JSON.parse(run.stdout);
   const by = answeredBy(out.modelUsage);
-  if (by !== model)
+  if (by !== plain(model))
     return { ok: false, error: `${by || 'an unnamed model'} answered, and the review asks for ${model}` };
   const v = parseVerdict(out.result);
   if (!v.ok) return { ok: false, retry: true, error: v.error };
@@ -250,15 +256,19 @@ function ask({ rules, tree, brief, prompt }) {
 
 /**
  * Review one change. `rules`: the checkout whose brief is followed; `tree`: the change's files;
- * `files`: the context parts, relative to `rules`; `codes`: their reading codes.
+ * `files`: the context parts, relative to `rules`; `codes`: their reading codes. `own`: the rules
+ * are the pull request's, not main's, and the agent has to know it.
  * Returns { ok, looks: [...] } or { ok: false, error }.
  */
-async function runReview({ rules, tree, files, codes, brief }) {
+async function runReview({ rules, tree, files, codes, brief, own = false }) {
+  const beside = own
+    ? 'Your working directory is another copy of the same commit: main does not have these rules yet. Take every old value from the diff.'
+    : 'Your working directory is main: the rules you follow, and the old version of each file.';
   const prompt = [
     `Review the pull request described in ${files.join(', ')}. Read every part to its end.`,
     tree === rules
       ? "The pull request's files are in your working directory."
-      : `The pull request's files, at its head, are in ${tree}. Your working directory is main: the rules you follow, and the old version of each file.`,
+      : `The pull request's files, at its head, are in ${tree}. ${beside}`,
     'Follow your brief, and end with the json verdict block.',
   ].join('\n');
   const look = async (attempt = 1) => {

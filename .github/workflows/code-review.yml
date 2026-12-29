@@ -68,11 +68,8 @@ jobs:
           persist-credentials: false
       - name: The rules, from main
         if: env.CREDENTIALS == 'true'
-        env:
-          # A run started by hand from a branch takes that branch's rules: how a new brief is tried.
-          RULES: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'origin/main' }}
         run: |
-          git -C change worktree add --detach ../rules "$RULES"
+          git -C change worktree add --detach ../rules origin/main
           # Only while main still has the reviewer from before this layout: then the pull request that
           # brings it is reviewed by its own rules, and the review says so.
           if [ ! -f rules/scripts/reviewer.js ]; then

@@ -15,7 +15,7 @@
  *      appears under the Actions bot's name and never under a person's.
  *
  * `--tree` is a separate checkout of the pull request. CI uses it: this script, the gates and the
- * brief then come from main, and the pull request is only read. It cannot weaken its own reviewer.
+ * brief then come from main, and the pull request is only read. What that does not cover is in ADR-017.
  *
  * Exits 1 when changes are requested, or when the review did not happen: an expired sign-in, another
  * model than the one asked for, no parsable verdict, a part not read, a change too long to read. A
@@ -87,7 +87,8 @@ function gate(script, env, tree) {
   const r = spawnSync('npm', ['run', '-s', script], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, ...git, ...env },
+    // Its report goes into the review's context, not a second time into the job's summary.
+    env: { ...process.env, GITHUB_STEP_SUMMARY: '', ...git, ...env },
   });
   return `### \`npm run ${script}\`: exit ${r.status}\n\n\`\`\`\n${`${r.stdout}\n${r.stderr}`.trim().slice(0, 20_000)}\n\`\`\`\n`;
 }
@@ -155,17 +156,21 @@ async function main() {
   };
   const { files, codes } = writeParts(describe(change, fit.diff, tree), path.join(ROOT, '.review'));
 
-  const run = await reviewer.runReview({ rules: ROOT, tree, files, codes, brief: readBrief(ROOT) });
+  const rulesSha = sh('git', ['rev-parse', 'HEAD']).trim();
+  const own = rulesSha === head;
+  const onMain = spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/main'], { cwd: ROOT }).status === 0;
+  const run = await reviewer.runReview({ rules: ROOT, tree, files, codes, brief: readBrief(ROOT), own });
   if (!run.ok) fail(`the reviewer gave no usable review (${run.error}). No review is recorded.`);
   const { cost, ...verdict } = reviewer.combine(run.looks);
-  const rulesSha = sh('git', ['rev-parse', '--short', 'HEAD']).trim();
   const review = render(verdict, {
     sha: pr.headRefOid,
     tool: `claude-code@${spawnSync('claude', ['--version'], { encoding: 'utf8' }).stdout.trim().split(' ')[0]}`,
     model: run.looks[0].model,
     effort: reviewer.EFFORT,
     looks: run.looks.length,
-    rules: head.startsWith(rulesSha) ? 'the pull request itself' : `\`${rulesSha}\``,
+    rules: own
+      ? 'the pull request itself'
+      : `\`${rulesSha.slice(0, 7)}\`${onMain ? ' on main' : ', which is not on main'}`,
     left: fit.left,
     cost,
   });

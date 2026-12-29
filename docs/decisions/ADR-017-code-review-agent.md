@@ -106,12 +106,12 @@ review of record.
   `ANTHROPIC_API_KEY`, which Ivan adds. In a copy of the framework without it, the job posts a
   notice and passes; in this repository it fails (extension below).
   Dependabot and fork pull requests get no secrets, so they are not reviewed by the agent.
-- **Cost:** one model run per push to a pull request (`concurrency` cancels a superseded run). The
+- **Cost:** two model runs per push to a pull request (`concurrency` cancels a superseded run). The
   review prints its cost.
 - **Same-model review.** Both agents are Claude. The brief, the fresh context and the
   deterministic evidence reduce shared blind spots but do not remove them. `REVIEW_MODEL` can
-  set a different model. The reviewer's own accuracy is the next eval to build (plan step 9),
-  alongside the healer's.
+  set a different model. The reviewer's own accuracy is measured by `npm run eval:reviewer`
+  (last extension below).
 - **Not covered:** person-review share stays 0% until a second person reviews. The report says
   so instead of hiding it.
 - **Locally:** `gh pr checkout <n> && npm run review:pr -- <n>` writes `code-review.md` without
@@ -169,11 +169,16 @@ brought its own copy of the reviewer's rules.
   checked out beside them and only read. Nothing in it runs in the review job, and the secret goes
   to the review step alone. The agent runs with `--restricted`: no shell, no web, no settings or hooks
   from a checkout, and no file outside the two folders.
-- **It reads the whole change, or there is no review.** The context comes in parts, each ending in a
-  random code, and an answer that does not return every code is refused. A change of more than
+- **An answer that skipped a part is refused.** The context comes in parts, each ending in a random
+  code, and an answer must return every code. A change of more than
   300,000 characters fails: it is split, or the maintainer reads it. A generated lock file is left
   out only when the change does not fit with it, and the review names it.
 - **A review that contains a secret is not posted.**
+
+**First result, 29 December 2026** ([scorecard](../../evals/REVIEWER.md)). It stopped 6 of the 7 defects and
+blocked none of the 3 good changes. It missed one of the two old misses again, in both looks: a guide that
+the change did not touch and that now contradicts it (#126). The second look added nothing in this run:
+what one look caught, both caught. It costs a second run, and #131 is the reason to keep it.
 
 **Alternatives considered.**
 
@@ -188,9 +193,11 @@ brought its own copy of the reviewer's rules.
 - GitHub takes this workflow file from the pull request. A change to it can switch the review off, so
   the maintainer reads every change under `.github/workflows/`.
 - The brief now asks for two things that the two misses taught: read the whole file around a change, and search
-  for documents that repeat a changed sentence. The two replayed cases therefore show that the
-  lesson was learned. The other five defects say more about new ones.
+  for documents that repeat a changed sentence. The two replayed cases therefore test a
+  known lesson. The other five defects say more about new ones.
+- A reading code shows that the end of a part was reached. It does not prove that all of it was read.
+- Reviewer evals runs the branch's own scripts with the secret, because they are what it measures. It
+  leaves out pull requests from forks and Dependabot, so this means people who can already push here.
 - Ten cases are few. They show what can be missed and give no rate for every kind of change.
 - Author and reviewer may be the same model. The evals are the way to compare another:
   `REVIEW_MODEL=<model> npm run eval:reviewer`.
-- Cost: two model runs for each push to a pull request.

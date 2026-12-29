@@ -96,6 +96,11 @@ describe('reviewer: what counts as an answer', () => {
     expect(answeredBy(undefined)).toBeNull();
   });
 
+  it('takes a model asked for by its dated id', () => {
+    const dated = readLook(printed(), { codes: ['c1', 'c2'], model: `${MODEL}-20261101` });
+    expect(dated).toMatchObject({ ok: true, model: MODEL });
+  });
+
   it('refuses another model, or none named, and does not ask again', () => {
     const other = look({ modelUsage: { 'claude-opus-5': { outputTokens: 9 } } });
     expect(other).toMatchObject({ ok: false, error: `claude-opus-5 answered, and the review asks for ${MODEL}` });

@@ -6,6 +6,9 @@ name: Reviewer evals
 # Runs on demand, and on a pull request that changes the reviewer: its brief, how it is run, or the
 # cases. The score is reported, not gated, because a model's run varies; the job fails when a case
 # no longer applies or the agent did not run. Commit the scorecard from the artifact to publish it.
+#
+# This job runs the branch's own scripts with the secret, because they are what it measures. Fork and
+# Dependabot pull requests are left out (ADR-017).
 
 on:
   workflow_dispatch:
@@ -14,7 +17,9 @@ on:
       - '.claude/agents/lens-code-reviewer.md'
       - 'evals/reviewer/**'
       - 'scripts/reviewer.js'
+      - 'scripts/review-pr.js' # builds what the agent reads
       - 'scripts/eval-reviewer.js'
+      - 'scripts/eval-healer.js' # decides whether a run counts
       - '.github/workflows/reviewer-evals.yml'
 
 permissions:

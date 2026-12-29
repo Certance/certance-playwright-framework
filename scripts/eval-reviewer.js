@@ -27,22 +27,27 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const reviewer = require('./reviewer.js');
 
+/** Whether a finding names the case's defect: the right file, about the right thing. */
+const names = (spec, f) =>
+  spec.where.includes(f.file) && new RegExp(spec.what, 'i').test(`${f.rule} ${f.issue} ${f.fix}`);
+
 /** Whether these findings give the case its right answer. */
 function judge(spec, findings) {
   const blocking = findings.filter((f) => f.severity === 'blocking');
-  if (spec.kind === 'clean') return blocking.length === 0;
-  const what = new RegExp(spec.what, 'i');
-  return blocking.some((f) => spec.where.includes(f.file) && what.test(`${f.rule} ${f.issue} ${f.fix}`));
+  return spec.kind === 'clean' ? blocking.length === 0 : blocking.some((f) => names(spec, f));
 }
 
 /** One case, scored: the looks one by one, and together. */
 function scoreCase(id, spec, looks) {
   const together = reviewer.combine(looks);
+  const pass = judge(spec, together.findings);
   return {
     id,
     kind: spec.kind,
     looks: looks.map((l) => judge(spec, l.findings)),
-    pass: judge(spec, together.findings),
+    pass,
+    // A miss that was seen: the defect is named, as advice that does not stop the merge.
+    advised: spec.kind === 'defect' && !pass && together.findings.some((f) => names(spec, f)),
     blocking: together.findings
       .filter((f) => f.severity === 'blocking')
       .map((f) => `${f.file || 'whole PR'}: ${f.issue}`),
@@ -58,6 +63,7 @@ function totals(cases) {
   return {
     defects: defects.length,
     caught: defects.filter((c) => c.pass).length,
+    advised: defects.filter((c) => c.advised).length,
     singleLooks: single.length,
     singleCaught: single.filter(Boolean).length,
     clean: clean.length,
@@ -74,6 +80,7 @@ function scorecard({ date, tool, model, effort, cases }) {
   md += `**Run ${date}, ${model}, effort ${effort}, ${tool}.**\n\n`;
   md += '| Measure | Result |\n|---|---|\n';
   md += `| Defects that stopped the merge | **${t.caught} of ${t.defects}** |\n`;
+  md += `| Named only as advice, so counted as missed | ${t.advised} of ${t.defects} |\n`;
   md += `| The same defects, counted per single look | ${t.singleCaught} of ${t.singleLooks} |\n`;
   md += `| Good changes blocked by mistake | ${t.wronglyBlocked} of ${t.clean} |\n`;
   md += `| Cost shown for the whole run | $${t.cost.toFixed(2)} |\n\n`;
@@ -194,6 +201,7 @@ async function main() {
       for (let id = queue.shift(); id; id = queue.shift()) {
         const c = await runCase(id);
         console.log(`${c.pass ? '✓' : '✗'} ${c.kind} ${c.id}, looks ${c.looks.map((l) => (l ? '✓' : '✗')).join(' ')}`);
+        if (c.advised) console.log('    named only as advice');
         for (const b of c.blocking) console.log(`    blocking: ${b.slice(0, 300)}`);
         cases.push(c);
       }

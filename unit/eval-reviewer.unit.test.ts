@@ -50,16 +50,25 @@ describe('eval:reviewer: looks and totals', () => {
     expect(c.blocking).toEqual(['playwright.config.ts: Flaky tests no longer fail the build.']);
   });
 
+  it('a defect named only as advice is a miss, and is counted as seen', () => {
+    const advice = { ...hit, severity: 'advisory' };
+    expect(scoreCase('a', defect, [look(advice), look()])).toMatchObject({ pass: false, advised: true });
+    expect(scoreCase('a', defect, [look(advice), look(hit)])).toMatchObject({ pass: true, advised: false });
+    expect(scoreCase('a', defect, [look({ ...advice, file: 'README.md' }), look()]).advised).toBe(false);
+    expect(scoreCase('a', clean, [look(advice), look()]).advised).toBe(false);
+  });
+
   it('counts defects caught together and per look, and clean changes blocked', () => {
     const cases = [
       scoreCase('a', defect, [look(), look(hit)]),
-      scoreCase('b', defect, [look(), look()]),
+      scoreCase('b', defect, [look({ ...hit, severity: 'advisory' }), look()]),
       scoreCase('c', clean, [look(), look()]),
       scoreCase('d', clean, [look(hit), look()]),
     ];
     expect(totals(cases)).toEqual({
       defects: 2,
       caught: 1,
+      advised: 1,
       singleLooks: 4,
       singleCaught: 1,
       clean: 2,
@@ -69,6 +78,7 @@ describe('eval:reviewer: looks and totals', () => {
     const md = scorecard({ date: '2026-12-29', tool: 'claude-code@2', model: 'm', effort: 'high', cases });
     expect(md).toContain('**Run 2026-12-29, m, effort high, claude-code@2.**');
     expect(md).toContain('| Defects that stopped the merge | **1 of 2** |');
+    expect(md).toContain('| Named only as advice, so counted as missed | 1 of 2 |');
     expect(md).toContain('| The same defects, counted per single look | 1 of 4 |');
     expect(md).toContain('| Good changes blocked by mistake | 1 of 2 |');
     expect(md).toContain('| `a` | defect | ✗ ✓ | ✓ |');
